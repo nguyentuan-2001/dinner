@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tối Nay Ăn Gì? 💑</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Segoe UI", sans-serif;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #1a0533, #2d1052, #0d1b3e);
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 0 16px 60px;
+        overflow-x: hidden;
+      }
+      .stars {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .star {
+        position: absolute;
+        background: #fff;
+        border-radius: 50%;
+        animation: twinkle var(--d) ease-in-out infinite;
+      }
+      @keyframes twinkle {
+        0%,
+        100% {
+          opacity: 0.2;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+      .hf {
+        position: fixed;
+        pointer-events: none;
+        z-index: 0;
+        animation: fu var(--fd) ease-in forwards;
+        opacity: 0;
+      }
+      @keyframes fu {
+        0% {
+          transform: translateY(100vh);
+          opacity: 0.8;
+        }
+        100% {
+          transform: translateY(-10vh);
+          opacity: 0;
+        }
+      }
+      .wrap {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 460px;
+      }
+      @keyframes fi {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes cardOut {
+        0% {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(0.9) translateY(-40px);
+        }
+      }
+      @keyframes cardIn {
+        0% {
+          opacity: 0;
+          transform: scale(0.9) translateY(50px);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+      @keyframes spinR {
+        to {
+          transform: translateY(-50%) rotate(360deg);
+        }
+      }
+      .card-out {
+        animation: cardOut 0.25s ease forwards !important;
+      }
+      .card-in {
+        animation: cardIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards !important;
+      }
+
+      #sHome {
+        text-align: center;
+        animation: fi 0.6s ease;
+      }
+      .couple {
+        font-size: 80px;
+        display: block;
+        animation: pulse 2s ease-in-out infinite;
+        margin-bottom: 24px;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.12);
+        }
+      }
+      h1 {
+        font-size: 30px;
+        font-weight: 700;
+        background: linear-gradient(90deg, #ff9de2, #ffcf86, #a78bfa);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 10px;
+      }
+      .sub {
+        color: rgba(255, 255, 255, 0.45);
+        font-size: 15px;
+        margin-bottom: 48px;
+        line-height: 1.6;
+      }
+      .big-btn {
+        display: block;
+        width: 100%;
+        padding: 22px;
+        background: linear-gradient(135deg, #a855f7, #ec4899);
+        border: none;
+        border-radius: 28px;
+        font-size: 20px;
+        font-weight: 700;
+        color: #fff;
+        cursor: pointer;
+        box-shadow: 0 10px 40px rgba(168, 85, 247, 0.5);
+        transition: all 0.25s;
+      }
+      .big-btn:hover {
+        transform: translateY(-4px);
+      }
+      .big-btn:active {
+        transform: translateY(0);
+      }
+      .big-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      #sLoad {
+        display: none;
+        text-align: center;
+        animation: fi 0.4s ease;
+      }
+      .lheart {
+        font-size: 72px;
+        animation: hb 0.65s ease-in-out infinite;
+      }
+      @keyframes hb {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        40% {
+          transform: scale(1.3);
+        }
+        60% {
+          transform: scale(1.12);
+        }
+      }
+      .ltxt {
+        color: rgba(255, 255, 255, 0.5);
+        margin-top: 20px;
+        font-size: 15px;
+      }
+
+      #sRes {
+        display: none;
+        animation: fi 0.5s ease;
+        width: 100%;
+      }
+      .card {
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 28px;
+        overflow: hidden;
+        margin-bottom: 16px;
+      }
+      .card-top {
+        background: linear-gradient(
+          135deg,
+          rgba(168, 85, 247, 0.35),
+          rgba(236, 72, 153, 0.3)
+        );
+        padding: 28px 24px 22px;
+        text-align: center;
+      }
+      .res-emoji {
+        font-size: 56px;
+        display: block;
+        margin-bottom: 12px;
+      }
+      .res-name {
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 5px;
+        line-height: 1.3;
+      }
+      .res-sub {
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.6);
+        margin-bottom: 6px;
+      }
+      .res-addr {
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.4);
+      }
+      .card-body {
+        padding: 22px 24px;
+      }
+      .badges {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+      .badge {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50px;
+        padding: 5px 12px;
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.85);
+      }
+      .badge b {
+        color: #ffcf86;
+      }
+      .badge.star {
+        background: rgba(255, 207, 134, 0.15);
+        border: 1px solid rgba(255, 207, 134, 0.25);
+      }
+      .desc {
+        font-size: 14px;
+        line-height: 1.8;
+        color: rgba(255, 255, 255, 0.8);
+        margin-bottom: 16px;
+      }
+      .tips-title {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: rgba(255, 255, 255, 0.3);
+        margin-bottom: 10px;
+      }
+      ul.tips {
+        list-style: none;
+        margin-bottom: 16px;
+      }
+      ul.tips li {
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.75);
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+      }
+      ul.tips li:last-child {
+        border: none;
+      }
+      ul.tips li::before {
+        content: "✦";
+        color: #a78bfa;
+        font-size: 10px;
+        margin-top: 3px;
+        flex-shrink: 0;
+      }
+      .tip-box {
+        background: rgba(255, 207, 134, 0.1);
+        border: 1px solid rgba(255, 207, 134, 0.25);
+        border-radius: 14px;
+        padding: 12px 16px;
+        font-size: 13px;
+        color: rgba(255, 207, 134, 0.9);
+        line-height: 1.7;
+      }
+      .tip-box b {
+        color: #ffcf86;
+      }
+      .map-btn {
+        display: block;
+        width: 100%;
+        padding: 13px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 14px;
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 13px;
+        cursor: pointer;
+        text-align: center;
+        text-decoration: none;
+        margin-top: 14px;
+        transition: all 0.2s;
+      }
+      .map-btn:hover {
+        background: rgba(255, 255, 255, 0.15);
+      }
+      .again-btn {
+        display: block;
+        width: 100%;
+        padding: 17px;
+        background: linear-gradient(135deg, #a855f7, #ec4899);
+        border: none;
+        border-radius: 18px;
+        font-size: 16px;
+        font-weight: 700;
+        color: #fff;
+        cursor: pointer;
+        box-shadow: 0 6px 24px rgba(168, 85, 247, 0.4);
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+        margin-top: 12px;
+        position: relative;
+        overflow: hidden;
+      }
+      .again-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 32px rgba(168, 85, 247, 0.55);
+      }
+      .again-btn:active {
+        transform: scale(0.97);
+      }
+      .again-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      #sEmpty {
+        display: none;
+        text-align: center;
+        padding: 40px 0;
+        animation: fi 0.4s ease;
+      }
+      #sEmpty p {
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 15px;
+        line-height: 1.8;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stars" id="stars"></div>
+    <div class="wrap">
+      <div id="sHome">
+        <span class="couple">💑</span>
+        <h1>Tối Nay Ăn Gì?</h1>
+        <p class="sub">Quán xịn khu Đống Đa — bấm một cái là có ngay</p>
+        <button class="big-btn" id="startBtn" onclick="go()">
+          ✨ Chọn quán cho chúng mình!
+        </button>
+      </div>
+      <div id="sLoad">
+        <div class="lheart">💝</div>
+        <p class="ltxt" id="ltxt">Đang tải danh sách quán...</p>
+      </div>
+      <div id="sRes">
+        <div class="card" id="resCard"></div>
+        <button class="again-btn" id="againBtn" onclick="go()">
+          🎲 Quán khác đi!
+        </button>
+      </div>
+      <div id="sEmpty">
+        <p>
+          😕 Chưa có quán nào trong danh sách.<br />Vào
+          <a href="admin.html" style="color: #a78bfa">trang admin</a> để thêm
+          quán nhé!
+        </p>
+      </div>
+    </div>
+
+    <script type="module">
+      // ── THAY BẰNG CONFIG CỦA BẠN ──
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+      import {
+        getFirestore,
+        collection,
+        getDocs,
+      } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyB5mCWKUbElH36pVO9r8t2-EDarky0OgF0",
+        authDomain: "dinner-3f279.firebaseapp.com",
+        projectId: "dinner-3f279",
+        storageBucket: "dinner-3f279.firebasestorage.app",
+        messagingSenderId: "799718445001",
+        appId: "1:799718445001:web:950ffa6e83dd69b4e22218",
+      };
+      // ──────────────────────────────
+
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+
+      // Stars
+      const sEl = document.getElementById("stars");
+      for (let i = 0; i < 90; i++) {
+        const s = document.createElement("div");
+        s.className = "star";
+        const z = Math.random() * 2.5 + 0.5;
+        s.style.cssText = `width:${z}px;height:${z}px;top:${Math.random() * 100}%;left:${Math.random() * 100}%;--d:${(Math.random() * 4 + 2).toFixed(1)}s;animation-delay:${(Math.random() * 5).toFixed(1)}s`;
+        sEl.appendChild(s);
+      }
+      function spawnH() {
+        const h = document.createElement("div");
+        h.className = "hf";
+        h.textContent = ["💖", "💕", "💗", "✨", "💫"][
+          Math.floor(Math.random() * 5)
+        ];
+        h.style.cssText = `left:${Math.random() * 100}%;font-size:${Math.random() * 12 + 14}px;--fd:${(Math.random() * 6 + 5).toFixed(1)}s`;
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 11e3);
+      }
+      setInterval(spawnH, 2500);
+      spawnH();
+
+      function show(id) {
+        ["sHome", "sLoad", "sRes", "sEmpty"].forEach(
+          (s) =>
+            (document.getElementById(s).style.display =
+              s === id ? "block" : "none"),
+        );
+      }
+
+      let DATA = [],
+        used = [];
+      const lmsgs = [
+        "Đang tìm quán ngon...",
+        "Hmm, cái này được đây...",
+        "Tìm được rồi! 💕",
+      ];
+      let lIdx = 0,
+        lInt = null;
+
+      async function loadData() {
+        const snap = await getDocs(collection(db, "restaurants"));
+        DATA = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      }
+
+      async function go() {
+        document.getElementById("startBtn").disabled = true;
+        const againBtn = document.getElementById("againBtn");
+        if (againBtn) {
+          againBtn.disabled = true;
+          againBtn.classList.add("loading");
+        }
+
+        show("sLoad");
+        lIdx = 0;
+        document.getElementById("ltxt").textContent = lmsgs[0];
+        lInt = setInterval(() => {
+          lIdx = (lIdx + 1) % lmsgs.length;
+          document.getElementById("ltxt").textContent = lmsgs[lIdx];
+        }, 800);
+
+        if (!DATA.length) await loadData();
+
+        clearInterval(lInt);
+
+        if (!DATA.length) {
+          show("sEmpty");
+          return;
+        }
+
+        let avail = DATA.filter((d) => !used.includes(d.id));
+        if (!avail.length) {
+          used = [];
+          avail = [...DATA];
+        }
+        const pick = avail[Math.floor(Math.random() * avail.length)];
+        used.push(pick.id);
+
+        render(pick);
+        show("sRes");
+        document.getElementById("startBtn").disabled = false;
+        if (againBtn) againBtn.disabled = false;
+        for (let i = 0; i < 6; i++) setTimeout(spawnH, i * 200);
+      }
+
+      function render(d) {
+        const tips = (d.tips || []).map((t) => `<li>${t}</li>`).join("");
+        document.getElementById("resCard").innerHTML = `
+    <div class="card-top">
+      <span class="res-emoji">${d.emoji || "🍽️"}</span>
+      <div class="res-name">${d.name}</div>
+      <div class="res-sub">${d.subtitle || ""}</div>
+      <div class="res-addr">📍 ${d.address || ""}</div>
+    </div>
+    <div class="card-body">
+      <div class="badges">
+        ${d.rating ? `<div class="badge star"><b>⭐</b> ${d.rating}</div>` : ""}
+        ${d.cost ? `<div class="badge"><b>💰</b> ${d.cost}</div>` : ""}
+        ${d.hours ? `<div class="badge"><b>🕐</b> ${d.hours}</div>` : ""}
+      </div>
+      <p class="desc">${d.desc || ""}</p>
+      ${tips ? `<p class="tips-title">Gợi ý khi đến</p><ul class="tips">${tips}</ul>` : ""}
+      ${d.tip ? `<div class="tip-box"><b>💡 Mẹo hẹn hò:</b> ${d.tip}</div>` : ""}
+      ${d.maps ? `<a class="map-btn" href="${d.maps}" target="_blank">🗺️ Xem trên Google Maps</a>` : ""}
+    </div>`;
+      }
+
+      // expose go() ra ngoài module
+      window.go = go;
+    </script>
+  </body>
+</html>

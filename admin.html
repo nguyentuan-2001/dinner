@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin – Quản lý quán ăn</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Segoe UI", sans-serif;
+        background: #0f0f13;
+        color: #e0e0e0;
+        min-height: 100vh;
+        padding: 24px 16px 60px;
+      }
+      .wrap {
+        max-width: 720px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 22px;
+        font-weight: 600;
+        color: #fff;
+        margin-bottom: 4px;
+      }
+      .head-sub {
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.35);
+        margin-bottom: 28px;
+      }
+
+      /* LOGIN */
+      #sLogin {
+        max-width: 360px;
+        margin: 80px auto;
+        text-align: center;
+      }
+      #sLogin h2 {
+        font-size: 20px;
+        margin-bottom: 24px;
+        color: #fff;
+      }
+      input {
+        width: 100%;
+        padding: 12px 14px;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 12px;
+        color: #fff;
+        font-size: 14px;
+        outline: none;
+        margin-bottom: 12px;
+        display: block;
+      }
+      input::placeholder {
+        color: rgba(255, 255, 255, 0.3);
+      }
+      input:focus {
+        border-color: #a78bfa;
+      }
+      .btn-primary {
+        width: 100%;
+        padding: 13px;
+        background: linear-gradient(135deg, #a855f7, #ec4899);
+        border: none;
+        border-radius: 12px;
+        color: #fff;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .btn-primary:hover {
+        opacity: 0.9;
+      }
+      .err-msg {
+        font-size: 13px;
+        color: #f87171;
+        margin-top: 8px;
+        min-height: 18px;
+      }
+
+      /* MAIN */
+      #sMain {
+        display: none;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 28px;
+      }
+      .logout-btn {
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 10px;
+        padding: 8px 14px;
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .logout-btn:hover {
+        background: rgba(255, 255, 255, 0.12);
+      }
+
+      /* FORM */
+      .form-card {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 24px;
+        margin-bottom: 28px;
+      }
+      .form-card h2 {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 18px;
+        color: #fff;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .form-grid .full {
+        grid-column: 1/-1;
+      }
+      label {
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.4);
+        display: block;
+        margin-bottom: 5px;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+      }
+      .field {
+        margin-bottom: 0;
+      }
+      textarea {
+        width: 100%;
+        padding: 12px 14px;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 12px;
+        color: #fff;
+        font-size: 14px;
+        outline: none;
+        resize: vertical;
+        font-family: inherit;
+        min-height: 80px;
+      }
+      textarea::placeholder {
+        color: rgba(255, 255, 255, 0.3);
+      }
+      textarea:focus {
+        border-color: #a78bfa;
+      }
+      .tips-note {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.25);
+        margin-top: 4px;
+      }
+      .form-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      .btn-save {
+        flex: 1;
+        padding: 13px;
+        background: linear-gradient(135deg, #a855f7, #ec4899);
+        border: none;
+        border-radius: 12px;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .btn-save:hover {
+        opacity: 0.9;
+      }
+      .btn-cancel {
+        padding: 13px 20px;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 12px;
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .btn-cancel:hover {
+        background: rgba(255, 255, 255, 0.12);
+      }
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #1e1b2e;
+        border: 1px solid rgba(167, 139, 250, 0.4);
+        border-radius: 12px;
+        padding: 12px 20px;
+        font-size: 13px;
+        color: #a78bfa;
+        display: none;
+        z-index: 99;
+        white-space: nowrap;
+      }
+
+      /* LIST */
+      .list-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+      .list-head h2 {
+        font-size: 16px;
+        font-weight: 600;
+        color: #fff;
+      }
+      .count-badge {
+        background: rgba(167, 139, 250, 0.2);
+        border-radius: 50px;
+        padding: 3px 10px;
+        font-size: 12px;
+        color: #a78bfa;
+      }
+      .loading-row {
+        text-align: center;
+        padding: 32px 0;
+        color: rgba(255, 255, 255, 0.3);
+        font-size: 14px;
+      }
+      .restaurant-item {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        border-radius: 16px;
+        padding: 16px 18px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        transition: border-color 0.2s;
+      }
+      .restaurant-item:hover {
+        border-color: rgba(255, 255, 255, 0.18);
+      }
+      .item-emoji {
+        font-size: 32px;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+      .item-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .item-name {
+        font-size: 15px;
+        font-weight: 600;
+        color: #fff;
+        margin-bottom: 3px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .item-meta {
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.35);
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .item-actions {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      .btn-edit {
+        padding: 7px 14px;
+        background: rgba(167, 139, 250, 0.15);
+        border: 1px solid rgba(167, 139, 250, 0.3);
+        border-radius: 9px;
+        color: #a78bfa;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .btn-edit:hover {
+        background: rgba(167, 139, 250, 0.25);
+      }
+      .btn-del {
+        padding: 7px 12px;
+        background: rgba(248, 113, 113, 0.1);
+        border: 1px solid rgba(248, 113, 113, 0.25);
+        border-radius: 9px;
+        color: #f87171;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .btn-del:hover {
+        background: rgba(248, 113, 113, 0.2);
+      }
+      .add-btn {
+        padding: 10px 18px;
+        background: rgba(167, 139, 250, 0.15);
+        border: 1px solid rgba(167, 139, 250, 0.3);
+        border-radius: 12px;
+        color: #a78bfa;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .add-btn:hover {
+        background: rgba(167, 139, 250, 0.25);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- LOGIN -->
+    <div id="sLogin">
+      <h2>🔐 Đăng nhập Admin</h2>
+      <input type="email" id="email" placeholder="Email" />
+      <input type="password" id="password" placeholder="Mật khẩu" />
+      <button class="btn-primary" onclick="login()">Đăng nhập</button>
+      <p class="err-msg" id="loginErr"></p>
+    </div>
+
+    <!-- MAIN -->
+    <div id="sMain" class="wrap">
+      <div class="topbar">
+        <div>
+          <h1>Quản lý quán ăn</h1>
+          <p class="head-sub" id="userEmail"></p>
+        </div>
+        <button class="logout-btn" onclick="logout()">Đăng xuất</button>
+      </div>
+
+      <!-- FORM thêm/sửa -->
+      <div class="form-card" id="formCard">
+        <h2 id="formTitle">Thêm quán mới</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label>Emoji</label>
+            <input type="text" id="fEmoji" placeholder="🍜" maxlength="4" />
+          </div>
+          <div class="field">
+            <label>Rating</label>
+            <input type="text" id="fRating" placeholder="4.9 ⭐" />
+          </div>
+          <div class="field full">
+            <label>Tên quán *</label>
+            <input type="text" id="fName" placeholder="Bún Bò Huế Ngự Uyển" />
+          </div>
+          <div class="field full">
+            <label>Mô tả ngắn</label>
+            <input
+              type="text"
+              id="fSubtitle"
+              placeholder="Bún bò Huế chuẩn vị, nổi tiếng nhất khu"
+            />
+          </div>
+          <div class="field full">
+            <label>Địa chỉ</label>
+            <input
+              type="text"
+              id="fAddress"
+              placeholder="8 Chùa Láng, Đống Đa"
+            />
+          </div>
+          <div class="field">
+            <label>Giá tiền</label>
+            <input type="text" id="fCost" placeholder="~55k/người" />
+          </div>
+          <div class="field">
+            <label>Giờ mở cửa</label>
+            <input type="text" id="fHours" placeholder="6:00 SA – 10:00 TỐI" />
+          </div>
+          <div class="field full">
+            <label>Link Google Maps</label>
+            <input
+              type="text"
+              id="fMaps"
+              placeholder="https://maps.app.goo.gl/..."
+            />
+          </div>
+          <div class="field full">
+            <label>Mô tả chi tiết</label>
+            <textarea
+              id="fDesc"
+              placeholder="Mô tả quán, món ngon, không khí..."
+            ></textarea>
+          </div>
+          <div class="field full">
+            <label>Gợi ý khi đến</label>
+            <textarea
+              id="fTips"
+              placeholder="Gọi tô đặc biệt&#10;Ăn kèm rau sống&#10;Đi trước 8 giờ tối"
+            ></textarea>
+            <p class="tips-note">Mỗi gợi ý một dòng</p>
+          </div>
+          <div class="field full">
+            <label>Mẹo hẹn hò</label>
+            <input
+              type="text"
+              id="fTip"
+              placeholder="Quán có 2 tầng — lên tầng 2 sẽ riêng tư hơn!"
+            />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-save" onclick="save()">💾 Lưu quán</button>
+          <button
+            class="btn-cancel"
+            id="cancelBtn"
+            style="display: none"
+            onclick="cancelEdit()"
+          >
+            Hủy
+          </button>
+        </div>
+      </div>
+
+      <!-- DANH SÁCH -->
+      <div class="list-head">
+        <h2>
+          Danh sách quán <span class="count-badge" id="countBadge">0</span>
+        </h2>
+      </div>
+      <div id="list"><p class="loading-row">Đang tải...</p></div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script type="module">
+      // ── THAY BẰNG CONFIG CỦA BẠN (giống index.html) ──
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+      import {
+        getFirestore,
+        collection,
+        getDocs,
+        addDoc,
+        updateDoc,
+        deleteDoc,
+        doc,
+      } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+      import {
+        getAuth,
+        signInWithEmailAndPassword,
+        signOut,
+        onAuthStateChanged,
+      } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyB5mCWKUbElH36pVO9r8t2-EDarky0OgF0",
+        authDomain: "dinner-3f279.firebaseapp.com",
+        projectId: "dinner-3f279",
+        storageBucket: "dinner-3f279.firebasestorage.app",
+        messagingSenderId: "799718445001",
+        appId: "1:799718445001:web:950ffa6e83dd69b4e22218",
+      };
+      // ─────────────────────────────────────────────────
+
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      const auth = getAuth(app);
+      const col = collection(db, "restaurants");
+
+      let editingId = null;
+
+      // Auth state
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          document.getElementById("sLogin").style.display = "none";
+          document.getElementById("sMain").style.display = "block";
+          document.getElementById("userEmail").textContent = user.email;
+          loadList();
+        } else {
+          document.getElementById("sLogin").style.display = "block";
+          document.getElementById("sMain").style.display = "none";
+        }
+      });
+
+      window.login = async () => {
+        const email = document.getElementById("email").value.trim();
+        const pw = document.getElementById("password").value;
+        document.getElementById("loginErr").textContent = "";
+        try {
+          await signInWithEmailAndPassword(auth, email, pw);
+        } catch (e) {
+          document.getElementById("loginErr").textContent =
+            "Email hoặc mật khẩu không đúng.";
+        }
+      };
+
+      window.logout = () => signOut(auth);
+
+      async function loadList() {
+        const snap = await getDocs(col);
+        const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        document.getElementById("countBadge").textContent = items.length;
+        const listEl = document.getElementById("list");
+        if (!items.length) {
+          listEl.innerHTML =
+            '<p class="loading-row" style="color:rgba(255,255,255,.25)">Chưa có quán nào. Thêm quán đầu tiên nhé!</p>';
+          return;
+        }
+        listEl.innerHTML = items
+          .map(
+            (d) => `
+    <div class="restaurant-item">
+      <div class="item-emoji">${d.emoji || "🍽️"}</div>
+      <div class="item-info">
+        <div class="item-name">${d.name}</div>
+        <div class="item-meta">
+          ${d.rating ? `<span>⭐ ${d.rating}</span>` : ""}
+          ${d.cost ? `<span>💰 ${d.cost}</span>` : ""}
+          ${d.address ? `<span>📍 ${d.address}</span>` : ""}
+        </div>
+      </div>
+      <div class="item-actions">
+        <button class="btn-edit" onclick="startEdit('${d.id}')">Sửa</button>
+        <button class="btn-del" onclick="del('${d.id}','${d.name.replace(/'/g, "\\'")}')">Xóa</button>
+      </div>
+    </div>`,
+          )
+          .join("");
+      }
+
+      window.save = async () => {
+        const name = document.getElementById("fName").value.trim();
+        if (!name) {
+          alert("Tên quán không được trống!");
+          return;
+        }
+        const data = {
+          emoji: document.getElementById("fEmoji").value.trim() || "🍽️",
+          name,
+          subtitle: document.getElementById("fSubtitle").value.trim(),
+          address: document.getElementById("fAddress").value.trim(),
+          rating: document.getElementById("fRating").value.trim(),
+          cost: document.getElementById("fCost").value.trim(),
+          hours: document.getElementById("fHours").value.trim(),
+          maps: document.getElementById("fMaps").value.trim(),
+          desc: document.getElementById("fDesc").value.trim(),
+          tips: document
+            .getElementById("fTips")
+            .value.split("\n")
+            .map((t) => t.trim())
+            .filter(Boolean),
+          tip: document.getElementById("fTip").value.trim(),
+        };
+        try {
+          if (editingId) {
+            await updateDoc(doc(db, "restaurants", editingId), data);
+            showToast("✅ Đã cập nhật quán!");
+            cancelEdit();
+          } else {
+            await addDoc(col, data);
+            showToast("✅ Đã thêm quán mới!");
+            clearForm();
+          }
+          await loadList();
+        } catch (e) {
+          alert("Lỗi: " + e.message);
+        }
+      };
+
+      window.startEdit = async (id) => {
+        const snap = await getDocs(col);
+        const d = snap.docs.find((x) => x.id === id)?.data();
+        if (!d) return;
+        editingId = id;
+        document.getElementById("fEmoji").value = d.emoji || "";
+        document.getElementById("fName").value = d.name || "";
+        document.getElementById("fSubtitle").value = d.subtitle || "";
+        document.getElementById("fAddress").value = d.address || "";
+        document.getElementById("fRating").value = d.rating || "";
+        document.getElementById("fCost").value = d.cost || "";
+        document.getElementById("fHours").value = d.hours || "";
+        document.getElementById("fMaps").value = d.maps || "";
+        document.getElementById("fDesc").value = d.desc || "";
+        document.getElementById("fTips").value = (d.tips || []).join("\n");
+        document.getElementById("fTip").value = d.tip || "";
+        document.getElementById("formTitle").textContent = "Chỉnh sửa quán";
+        document.getElementById("cancelBtn").style.display = "block";
+        document
+          .getElementById("formCard")
+          .scrollIntoView({ behavior: "smooth" });
+      };
+
+      window.cancelEdit = () => {
+        editingId = null;
+        clearForm();
+        document.getElementById("formTitle").textContent = "Thêm quán mới";
+        document.getElementById("cancelBtn").style.display = "none";
+      };
+
+      window.del = async (id, name) => {
+        if (!confirm(`Xóa quán "${name}"?`)) return;
+        await deleteDoc(doc(db, "restaurants", id));
+        showToast("🗑️ Đã xóa quán!");
+        await loadList();
+      };
+
+      function clearForm() {
+        [
+          "fEmoji",
+          "fName",
+          "fSubtitle",
+          "fAddress",
+          "fRating",
+          "fCost",
+          "fHours",
+          "fMaps",
+          "fDesc",
+          "fTips",
+          "fTip",
+        ].forEach((id) => (document.getElementById(id).value = ""));
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.style.display = "block";
+        setTimeout(() => (t.style.display = "none"), 2500);
+      }
+    </script>
+  </body>
+</html>
