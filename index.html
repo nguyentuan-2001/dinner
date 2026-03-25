@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tối Nay Ăn Gì? 💑</title>
+    <title>Hôm Nay Ăn Gì?</title>
+    <link rel="icon" type="image/png" href="./image.png" />
     <style>
       * {
         margin: 0;
@@ -101,11 +102,79 @@
           transform: translateY(-50%) rotate(360deg);
         }
       }
+      @keyframes cardBurst {
+        0% {
+          transform: scale(1);
+          box-shadow: 0 0 0 rgba(255, 220, 122, 0);
+        }
+        50% {
+          transform: scale(1.03);
+          box-shadow: 0 0 40px rgba(255, 220, 122, 0.5);
+        }
+        100% {
+          transform: scale(1);
+          box-shadow: 0 0 0 rgba(255, 220, 122, 0);
+        }
+      }
+      @keyframes cardShake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        15% {
+          transform: translateX(-5px);
+        }
+        30% {
+          transform: translateX(5px);
+        }
+        45% {
+          transform: translateX(-4px);
+        }
+        60% {
+          transform: translateX(4px);
+        }
+        75% {
+          transform: translateX(-2px);
+        }
+      }
+      @keyframes sparkle {
+        from {
+          opacity: 0;
+          transform: scale(0.5) translate(0, 0);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.1) translate(0, -20px);
+        }
+        to {
+          opacity: 0;
+          transform: scale(0.2) translate(20px, -40px);
+        }
+      }
       .card-out {
         animation: cardOut 0.25s ease forwards !important;
       }
       .card-in {
         animation: cardIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards !important;
+      }
+      .card-pulse {
+        animation: pulse 0.45s ease 1;
+      }
+      .card-burst {
+        animation: cardBurst 0.5s ease forwards;
+      }
+      .card-shake {
+        animation: cardShake 0.4s ease;
+      }
+      .sparkle {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: linear-gradient(45deg, #ffde48, #fda4af, #93c5fd);
+        pointer-events: none;
+        animation: sparkle 0.65s ease forwards;
+        z-index: 2;
       }
 
       #sHome {
@@ -113,10 +182,12 @@
         animation: fi 0.6s ease;
       }
       .couple {
-        font-size: 80px;
-        display: block;
-        animation: pulse 2s ease-in-out infinite;
-        margin-bottom: 24px;
+        display: inline-block;
+        width: 200px; /* chỉnh theo ý */
+        height: 200px;
+        background-size: cover;
+        background-position: center;
+        background-color: transparent;
       }
       @keyframes pulse {
         0%,
@@ -374,9 +445,9 @@
     <div class="stars" id="stars"></div>
     <div class="wrap">
       <div id="sHome">
-        <span class="couple">💑</span>
-        <h1>Tối Nay Ăn Gì?</h1>
-        <p class="sub">Quán xịn khu Đống Đa — bấm một cái là có ngay</p>
+        <img class="couple" src="./image.png" alt="couple" />
+        <h1>Hôm Nay Ăn Gì?</h1>
+        <p class="sub">Quán xịn — bấm một cái là có ngay</p>
         <button class="big-btn" id="startBtn" onclick="go()">
           ✨ Chọn quán cho chúng mình!
         </button>
@@ -394,8 +465,12 @@
       <div id="sEmpty">
         <p>
           😕 Chưa có quán nào trong danh sách.<br />Vào
-          <a href="admin.html" style="color: #a78bfa">trang admin</a> để thêm
-          quán nhé!
+          <a
+            href="https://dinner-gray-two.vercel.app/admin"
+            style="color: #a78bfa"
+            >trang admin</a
+          >
+          để thêm quán nhé!
         </p>
       </div>
     </div>
@@ -441,6 +516,22 @@
         document.body.appendChild(h);
         setTimeout(() => h.remove(), 11e3);
       }
+
+      function spawnSparkles(container, count = 14) {
+        const rect = container.getBoundingClientRect();
+        for (let i = 0; i < count; i++) {
+          const s = document.createElement("div");
+          s.className = "sparkle";
+          const x = Math.random() * rect.width;
+          const y = Math.random() * rect.height;
+          s.style.left = `${rect.left + x}px`;
+          s.style.top = `${rect.top + y}px`;
+          s.style.transform = `translate(-50%, -50%) rotate(${Math.random() * 360}deg)`;
+          document.body.appendChild(s);
+          setTimeout(() => s.remove(), 700);
+        }
+      }
+
       setInterval(spawnH, 2500);
       spawnH();
 
@@ -492,6 +583,14 @@
           return;
         }
 
+        // animation chuyển đổi khi có card cũ
+        const resCard = document.getElementById("resCard");
+        if (document.getElementById("sRes").style.display === "block") {
+          resCard.classList.remove("card-in", "card-pulse");
+          resCard.classList.add("card-out");
+          await new Promise((resolve) => setTimeout(resolve, 250));
+        }
+
         let avail = DATA.filter((d) => !used.includes(d.id));
         if (!avail.length) {
           used = [];
@@ -501,7 +600,26 @@
         used.push(pick.id);
 
         render(pick);
+
+        // card mới bật lên với hiệu ứng đẹp hơn (xung + rung + có sparkle)
+        resCard.classList.remove(
+          "card-out",
+          "card-in",
+          "card-shake",
+          "card-burst",
+          "card-pulse",
+        );
+        void resCard.offsetWidth; // reflow để restart animation
+        resCard.classList.add(
+          "card-in",
+          "card-pulse",
+          "card-burst",
+          "card-shake",
+        );
+
         show("sRes");
+        spawnSparkles(resCard, 16);
+
         document.getElementById("startBtn").disabled = false;
         if (againBtn) againBtn.disabled = false;
         for (let i = 0; i < 6; i++) setTimeout(spawnH, i * 200);
@@ -511,7 +629,7 @@
         const tips = (d.tips || []).map((t) => `<li>${t}</li>`).join("");
         document.getElementById("resCard").innerHTML = `
     <div class="card-top">
-      <span class="res-emoji">${d.emoji || "🍽️"}</span>
+      <span class="res-emoji">${"🍽️ ❤️ 🍽️"}</span>
       <div class="res-name">${d.name}</div>
       <div class="res-sub">${d.subtitle || ""}</div>
       <div class="res-addr">📍 ${d.address || ""}</div>
